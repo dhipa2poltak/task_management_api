@@ -30,5 +30,5 @@ def test_settings_load_from_env():
 
 def test_root_route_exists():
     """Health route registered."""
-    paths = {route.path for route in app.routes}
+    paths = {route.path for route in app.routes if hasattr(route, "path")}
     assert "/" in paths

@@ -13,6 +13,11 @@ config = context.config
 # The project root is on sys.path because of prepend_sys_path = . in alembic.ini.
 from app.config import settings  # noqa: E402
 
+# Import models so autogenerate can detect them.
+from app.infrastructure.database.session import Base  # noqa: E402
+from app.infrastructure.database.models.user import UserModel  # noqa: E402
+from app.infrastructure.database.models.task import TaskModel  # noqa: E402
+
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 # Interpret the config file for Python logging.
@@ -22,9 +27,7 @@ if config.config_file_name is not None:
 
 # add your model's MetaData object here
 # for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
-target_metadata = None
+target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

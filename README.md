@@ -12,6 +12,8 @@ dan **SQLite** (development awal).
 - SQLite (dev) — mudah diganti PostgreSQL/MySQL via `DATABASE_URL`
 - Pydantic v2
 - Alembic (migrasi database)
+- bcrypt (password hashing)
+- PyJWT (JWT authentication)
 - python-dotenv (konfigurasi dari environment variables)
 - pytest + httpx (testing)
 
@@ -20,12 +22,26 @@ dan **SQLite** (development awal).
 ```
 task_management_api/
 ├── app/
-│   ├── main.py              # FastAPI app factory
+│   ├── main.py              # FastAPI app factory + exception handlers
 │   ├── config.py            # Konfigurasi dari env vars
-│   ├── domain/              # Entitas, enum, antarmuka repository
-│   ├── application/         # Service layer & use-case
-│   ├── infrastructure/      # DB models, implementasi repo, JWT, password
-│   └── presentation/        # Routers (FastAPI) & Pydantic schemas
+│   ├── domain/              # ENTITAS, ENUM, EXCEPTIONS, REPOSITORY INTERFACES
+│   │   ├── entities/        # User, Task
+│   │   ├── enums.py         # TaskStatus, TaskPriority
+│   │   ├── exceptions.py    # NotFoundError, ConflictError, AuthenticationError, ...
+│   │   └── repositories/    # UserRepository, TaskRepository (interface)
+│   ├── application/         # SERVICE LAYER
+│   │   └── services/        # AuthService (register, login, get_user)
+│   ├── infrastructure/      # IMPLEMENTASI
+│   │   ├── auth/            # jwt.py (encode/decode), password.py (bcrypt)
+│   │   ├── database/
+│   │   │   ├── session.py   # engine, session factory, get_db
+│   │   │   └── models/      # UserModel, TaskModel (SQLAlchemy)
+│   │   └── repositories/    # SqlUserRepository, SqlTaskRepository
+│   └── presentation/        # FASTAPI ROUTERS & SCHEMAS
+│       ├── api/v1/
+│       │   ├── deps.py      # Dependency injection (get_db, get_current_user, dll.)
+│       │   └── routers/     # auth.py (/auth/register, /auth/login, /auth/me)
+│       └── schemas/         # UserCreate, UserLogin, UserResponse, ...
 ├── alembic/                 # Migrasi database (Alembic)
 ├── tests/                   # Unit & integration tests
 ├── .env.example             # Contoh variabel environment
@@ -65,23 +81,97 @@ API documentation (OpenAPI) tersedia otomatis:
 - ReDoc: `http://localhost:8000/redoc`
 - OpenAPI JSON: `http://localhost:8000/openapi.json`
 
+## API Endpoints
+
+### Health
+
+| Method | Path | Deskripsi | Auth |
+|--------|------|-----------|------|
+| `GET` | `/` | Health check | ❌ |
+
+### Auth
+
+| Method | Path | Deskripsi | Auth |
+|--------|------|-----------|------|
+| `POST` | `/auth/register` | Registrasi user baru | ❌ |
+| `POST` | `/auth/login` | Login, mendapatkan JWT access token | ❌ |
+| `GET` | `/auth/me` | Info user yang sedang login | ✅ Bearer token |
+
+Contoh request register:
+
+```bash
+curl -X POST http://localhost:8000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username": "alice", "email": "alice@example.com", "password": "password123"}'
+```
+
+Contoh request login:
+
+```bash
+curl -X POST http://localhost:8000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username_or_email": "alice", "password": "password123"}'
+```
+
+Response login/register:
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIs...",
+  "token_type": "bearer",
+  "user": {
+    "id": 1,
+    "username": "alice",
+    "email": "alice@example.com",
+    "created_at": "2026-12-24T00:00:00"
+  }
+}
+```
+
+Gunakan token pada endpoint terlindungi:
+
+```bash
+curl http://localhost:8000/auth/me \
+  -H "Authorization: Bearer <access_token>"
+```
+
 ## Testing
 
 ```bash
 pytest
 ```
 
+Terjadi 18 test passing (3 kategori):
+- `tests/test_auth_service.py` — 9 unit tests AuthService
+- `tests/test_auth_integration.py` — 5 integration tests endpoint `/auth/*`
+- `tests/test_phase1.py` — 4 smoke tests foundation
+
+### Catatan
+- Password di-hash menggunakan **bcrypt**
+- Token diauth menggunakan **PyJWT** (HS256)
+- Kunci rahasia (`SECRET_KEY` dipakai dari environment variables, bukan hardcoded)
+
 Variabel environment utama (lihat `.env.example`):
 - `DATABASE_URL` — URL database SQLAlchemy (default SQLite)
 - `SECRET_KEY` — kunci rahasia untuk signing JWT
 - `ALGORITHM` — algoritma JWT (default HS256)
-- `ACCESS_TOKEN_EXPIRE_MINUTES` — masa berlaku access token
+- `ACCESS_TOKEN_EXPIRE_MINUTES` — masa berlaku access token (30 menit)
 - `APP_NAME`, `APP_VERSION`, `DEBUG`
 
 ## Fase pengembangan
 
 1. Foundation & setup (selesai)
-2. Domain & auth (user registration, login, JWT)
-3. Task core (CRUD task)
+2. Domain & auth (user registration, login, JWT) — **sudah selesai**
+   - Domain entities (User, Task), enums (TaskStatus, TaskPriority), exceptions
+   - Repository interfaces (UserRepository, TaskRepository)
+   - SQLAlchemy models (UserModel, TaskModel) dan migrasi (Alembic)
+   - Password hashing (bcrypt) dan JWT utils (PyJWT)
+   - AuthService (register, login, get_user)
+   - Pydantic schemas (UserCreate, UserResponse, UserLogin, UserAuthResponse)
+   - Auth router (`/auth/register`, `/auth/login`, `/auth/me`) + dependency injection
+   - Exception handlers (401 Unauthorized, 404 Not Found, 409 Conflict, 400 Bad Request)
+   - 14 unit + integration tests lulus
+
+3. Task core (CRUD task) — akan datang
 4. Pagination, filtering, sorting
 5. Testing & review

@@ -128,7 +128,15 @@ Response login/register:
 }
 ```
 
-Gunakan token pada endpoint terlindungi:
+### Task
+
+| Method | Path | Deskripsi | Auth |
+|--------|------|-----------|------|
+| `POST` | `/tasks` | Buat task baru | ✅ Bearer token |
+| `GET` | `/tasks` | Daftar task (pagination/filtering/sorting) | ✅ Bearer token |
+| `GET` | `/tasks/{id}` | Detail task | ✅ Bearer token |
+| `PUT` | `/tasks/{id}` | Perbarui task | ✅ Bearer token |
+| `DELETE` | `/tasks/{id}` | Hapus task | ✅ Bearer token |
 
 ```bash
 curl http://localhost:8000/auth/me \
@@ -141,10 +149,11 @@ curl http://localhost:8000/auth/me \
 pytest
 ```
 
-Terjadi 18 test passing (3 kategori):
+Terjadi 27 test passing:
+- `tests/test_phase1.py` — 4 smoke tests foundation
 - `tests/test_auth_service.py` — 9 unit tests AuthService
 - `tests/test_auth_integration.py` — 5 integration tests endpoint `/auth/*`
-- `tests/test_phase1.py` — 4 smoke tests foundation
+- `tests/test_tasks_crud.py` — 9 integration tests CRUD task
 
 ### Catatan
 - Password di-hash menggunakan **bcrypt**
@@ -172,6 +181,13 @@ Variabel environment utama (lihat `.env.example`):
    - Exception handlers (401 Unauthorized, 404 Not Found, 409 Conflict, 400 Bad Request)
    - 14 unit + integration tests lulus
 
-3. Task core (CRUD task) — akan datang
-4. Pagination, filtering, sorting
+3. Task core (CRUD task) — **sudah selesai**
+   - TaskService (create, get, list, update, delete — semua scoped ke user_id pemilik)
+   - Pydantic schemas (TaskCreate, TaskUpdate, TaskResponse, TasksPage)
+   - Task router: `POST /tasks`, `GET /tasks`, `GET /tasks/{id}`, `PUT /tasks/{id}`, `DELETE /tasks/{id}`
+   - Authorization: user hanya bisa mengakses task miliknya sendiri (via JWT); task milik user lain → 404
+   - Query params dasar tersedia: `page`, `limit`, `status`, `priority`, `search`, `sort_by`, `order`
+   - 9 integration tests CRUD lulus
+
+4. Pagination, filtering, sorting — akan datang (test menyeluruh untuk query params)
 5. Testing & review

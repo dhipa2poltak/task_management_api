@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.domain.exceptions import AuthenticationError, ConflictError, NotFoundError, ValidationError
 from app.presentation.api.v1.routers.auth import router as auth_router
+from app.presentation.api.v1.routers.tasks import router as tasks_router
 
 
 def create_app() -> FastAPI:
@@ -20,6 +21,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(auth_router)
+    app.include_router(tasks_router)
 
     @app.get("/", tags=["health"])
     def root():

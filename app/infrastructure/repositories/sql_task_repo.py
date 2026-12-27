@@ -26,7 +26,6 @@ class SqlTaskRepository(TaskRepository):
 
     def create(self, task: Task) -> Task:
         model = TaskModel(
-            id=task.id,
             title=task.title,
             description=task.description,
             status=task.status.value if task.status else "pending",
@@ -35,6 +34,8 @@ class SqlTaskRepository(TaskRepository):
             created_at=task.created_at,
             updated_at=task.updated_at or task.created_at,
         )
+        if task.id is not None:
+            model.id = task.id
         self._session.add(model)
         self._session.flush()
         self._session.commit()

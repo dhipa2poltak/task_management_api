@@ -10,11 +10,11 @@ from app.domain.enums import TaskPriority, TaskStatus
 class Task:
     """Task entity."""
 
-    id: int
     title: str
     description: str | None
     status: TaskStatus
     priority: TaskPriority
     user_id: int
     created_at: datetime
+    id: int | None = None
     updated_at: datetime | None = None

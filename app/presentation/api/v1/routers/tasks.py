@@ -1,5 +1,7 @@
 """Task routes: CRUD task owned by the authenticated user."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.application.services.task_service import TaskService
@@ -7,6 +9,9 @@ from app.domain.enums import TaskPriority, TaskStatus
 from app.domain.repositories.task_repository import TaskRepository
 from app.presentation.api.v1.deps import get_current_user_id, get_task_repo
 from app.presentation.schemas.task import TaskCreate, TaskResponse, TaskUpdate, TasksPage
+
+SortBy = Literal["created_at", "updated_at", "title", "priority"]
+SortOrder = Literal["asc", "desc"]
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
@@ -46,8 +51,8 @@ def list_tasks(
     status: TaskStatus | None = Query(None),
     priority: TaskPriority | None = Query(None),
     search: str | None = Query(None),
-    sort_by: str = Query("created_at"),
-    order: str = Query("desc"),
+    sort_by: SortBy = Query("created_at"),
+    order: SortOrder = Query("desc"),
     service: TaskService = Depends(get_task_service),
     current_user_id: int = Depends(get_current_user_id),
 ) -> TasksPage:

@@ -196,4 +196,11 @@ Variabel environment utama (lihat `.env.example`):
    - Sorting: `sort_by` + `order`
    - Pagination dengan `page`/`limit` dan total count
    - 12 tes query params baru lulus (`tests/test_tasks_query_params.py`)
-5. Testing & review — akan datang
+5. Testing & review — **sudah selesai**
+   - Review seluruh kode: 39/39 test lulus, tanpa regresi
+   - Perbaikan hasil review:
+     - Hapus definisi `ValidationError` duplikat di `exceptions.py`
+     - `SECRET_KEY` kini wajib di-set via env (tidak ada default hardcode); contoh generate: `python -c "import secrets; print(secrets.token_hex(32))"`
+     - Standarkan `created_at`/`updated_at` ke `datetime.now(timezone.utc)` (menghilangkan campuran naive/aware datetime)
+     - Tangkap `jwt.InvalidTokenError` secara spesifik (bukan `Exception` umum) di dependency autentikasi
+     - Hapus metode `count_by_user` yang tidak terpakai dari interface & implementasi repository

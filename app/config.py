@@ -35,7 +35,7 @@ class Settings:
     """Application settings loaded from environment variables."""
 
     DATABASE_URL: str = get_env("DATABASE_URL", "sqlite:///./task_management.db", required=False)
-    SECRET_KEY: str = get_env("SECRET_KEY", "change-me-in-production")
+    SECRET_KEY: str = get_env("SECRET_KEY", required=True)
     ALGORITHM: str = get_env("ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = get_env("ACCESS_TOKEN_EXPIRE_MINUTES", 30, cast_type=int, required=False)
     APP_NAME: str = get_env("APP_NAME", "Task Management API")

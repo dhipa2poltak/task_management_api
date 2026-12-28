@@ -42,7 +42,3 @@ class TaskRepository(ABC):
     @abstractmethod
     def delete(self, task: Task) -> None:
         """Delete a task."""
-
-    @abstractmethod
-    def count_by_user(self, user_id: int) -> int:
-        """Count tasks for a user."""

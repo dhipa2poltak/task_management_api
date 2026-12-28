@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Generator
 
+import jwt
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -53,7 +54,7 @@ def get_current_user_id(
     try:
         payload = decode_access_token(token)
         return int(payload["sub"])
-    except Exception:
+    except (jwt.InvalidTokenError, KeyError, ValueError):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
 
 

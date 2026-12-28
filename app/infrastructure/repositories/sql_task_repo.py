@@ -106,9 +106,6 @@ class SqlTaskRepository(TaskRepository):
         self._session.delete(model)
         self._session.commit()
 
-    def count_by_user(self, user_id: int) -> int:
-        return self._session.query(TaskModel).filter(TaskModel.user_id == user_id).count()
-
     def _to_entity(self, model: TaskModel) -> Task:
         return Task(
             id=model.id,

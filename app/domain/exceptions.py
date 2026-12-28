@@ -29,5 +29,3 @@ class AuthenticationError(DomainError):
     """Authentication failure (invalid credentials)."""
 
 
-class ValidationError(DomainError):
-    """Validation error (bad input, etc.)."""

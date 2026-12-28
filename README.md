@@ -149,11 +149,12 @@ curl http://localhost:8000/auth/me \
 pytest
 ```
 
-Terjadi 27 test passing:
+Terjadi 39 test passing:
 - `tests/test_phase1.py` — 4 smoke tests foundation
 - `tests/test_auth_service.py` — 9 unit tests AuthService
 - `tests/test_auth_integration.py` — 5 integration tests endpoint `/auth/*`
 - `tests/test_tasks_crud.py` — 9 integration tests CRUD task
+- `tests/test_tasks_query_params.py` — 12 integration tests query params task (pagination, filter, search, sorting, validasi)
 
 ### Catatan
 - Password di-hash menggunakan **bcrypt**
@@ -189,5 +190,10 @@ Variabel environment utama (lihat `.env.example`):
    - Query params dasar tersedia: `page`, `limit`, `status`, `priority`, `search`, `sort_by`, `order`
    - 9 integration tests CRUD lulus
 
-4. Pagination, filtering, sorting — akan datang (test menyeluruh untuk query params)
-5. Testing & review
+4. Pagination, filtering, sorting — **sudah selesai**
+   - Validasi query params: `sort_by` (created_at/updated_at/title/priority) dan `order` (asc/desc) via `Literal`, nilai invalid → 422
+   - Filter: `status`, `priority`, `search` (title & description, case-insensitive)
+   - Sorting: `sort_by` + `order`
+   - Pagination dengan `page`/`limit` dan total count
+   - 12 tes query params baru lulus (`tests/test_tasks_query_params.py`)
+5. Testing & review — akan datang

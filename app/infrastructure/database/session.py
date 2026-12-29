@@ -2,6 +2,7 @@
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.config import settings
 
@@ -17,6 +18,12 @@ def _create_engine():
     if database_url.startswith("sqlite"):
         # Allow SQLite connections from multiple threads (needed for TestClient)
         connect_args["check_same_thread"] = False
+        if ":memory:" in database_url:
+            # A single shared connection keeps the in-memory database alive
+            # and visible across threads/sessions (used by tests).
+            return create_engine(
+                database_url, connect_args=connect_args, poolclass=StaticPool
+            )
     return create_engine(database_url, connect_args=connect_args)
 
 

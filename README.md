@@ -94,7 +94,8 @@ API documentation (OpenAPI) tersedia otomatis:
 | Method | Path | Deskripsi | Auth |
 |--------|------|-----------|------|
 | `POST` | `/auth/register` | Registrasi user baru | ❌ |
-| `POST` | `/auth/login` | Login, mendapatkan JWT access token | ❌ |
+| `POST` | `/auth/login` | Login, mendapatkan JWT access token + refresh token | ❌ |
+| `POST` | `/auth/refresh` | Perbarui access token dengan refresh token | ❌ |
 | `GET` | `/auth/me` | Info user yang sedang login | ✅ Bearer token |
 
 Contoh request register:
@@ -149,12 +150,13 @@ curl http://localhost:8000/auth/me \
 pytest
 ```
 
-Terjadi 39 test passing:
+Terjadi 48 test passing:
 - `tests/test_phase1.py` — 4 smoke tests foundation
 - `tests/test_auth_service.py` — 9 unit tests AuthService
 - `tests/test_auth_integration.py` — 5 integration tests endpoint `/auth/*`
 - `tests/test_tasks_crud.py` — 9 integration tests CRUD task
 - `tests/test_tasks_query_params.py` — 12 integration tests query params task (pagination, filter, search, sorting, validasi)
+- `tests/test_refresh_token.py` — 9 unit + integration tests refresh token
 
 ### Catatan
 - Password di-hash menggunakan **bcrypt**
@@ -196,11 +198,16 @@ Variabel environment utama (lihat `.env.example`):
    - Sorting: `sort_by` + `order`
    - Pagination dengan `page`/`limit` dan total count
    - 12 tes query params baru lulus (`tests/test_tasks_query_params.py`)
-5. Testing & review — **sudah selesai**
-   - Review seluruh kode: 39/39 test lulus, tanpa regresi
-   - Perbaikan hasil review:
+5. Testing & review — **selesai**
+   - Review seluruh kode: **48/48 test lulus** (39 asli + 9 refresh token), tanpa regresi
+   - Perbaikan hasil review (Phase 5 + refresh token):
      - Hapus definisi `ValidationError` duplikat di `exceptions.py`
      - `SECRET_KEY` kini wajib di-set via env (tidak ada default hardcode); contoh generate: `python -c "import secrets; print(secrets.token_hex(32))"`
      - Standarkan `created_at`/`updated_at` ke `datetime.now(timezone.utc)` (menghilangkan campuran naive/aware datetime)
      - Tangkap `jwt.InvalidTokenError` secara spesifik (bukan `Exception` umum) di dependency autentikasi
      - Hapus metode `count_by_user` yang tidak terpakai dari interface & implementasi repository
+     - Implementasi mekanisme **refresh token**:
+       - Menambahkan claim `type: "refresh"` di JWT, berbeda dari access token
+       - Endpoint `POST /auth/refresh` untuk memperbarui access token
+       - Login/Register mengembalikan `access_token` dan `refresh_token`
+       - Refresh token memiliki masa berlaku 7 hari (disesuaikan melalui `REFRESH_TOKEN_EXPIRE_DAYS`)

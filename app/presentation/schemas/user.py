@@ -32,9 +32,16 @@ class UserLogin(BaseModel):
     password: str
 
 
+class RefreshRequest(BaseModel):
+    """Request body for POST /auth/refresh."""
+
+    refresh_token: str
+
+
 class UserAuthResponse(BaseModel):
     """Response for login and registration."""
 
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
     user: UserResponse

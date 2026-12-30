@@ -38,6 +38,7 @@ class Settings:
     SECRET_KEY: str = get_env("SECRET_KEY", required=True)
     ALGORITHM: str = get_env("ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = get_env("ACCESS_TOKEN_EXPIRE_MINUTES", 30, cast_type=int, required=False)
+    REFRESH_TOKEN_EXPIRE_DAYS: int = get_env("REFRESH_TOKEN_EXPIRE_DAYS", 7, cast_type=int, required=False)
     APP_NAME: str = get_env("APP_NAME", "Task Management API")
     APP_VERSION: str = get_env("APP_VERSION", "0.1.0")
     DEBUG: bool = get_env("DEBUG", "true").lower() == "true"
